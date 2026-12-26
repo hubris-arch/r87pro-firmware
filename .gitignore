@@ -1,0 +1,20 @@
+# Entorno local de compilación y trabajo (no publicar)
+qmk_src/
+vial_src/
+.venv_mingw64/
+*.pyc
+__pycache__/
+
+# Archivos locales y compilaciones intermedias (conservados solo en disco)
+assets/
+docs/
+builds/*.hex
+builds/*REV0005*
+builds/*REV0006-stable*
+builds/*REV0006-via.json
+patches/*rev0005*
+patches/*rev0006-stable*
+tools/build_qmk.ps1
+R87Pro-comprobacion-y-consulta.txt
+Recuperar-R87Pro.cmd
+Royal-Kludge-R87Pro-USB-E4CF-REV0001.hex

@@ -1,0 +1,2850 @@
+diff --git a/keyboards/royalkludge/r87pro_spanish_usb/config.h b/keyboards/royalkludge/r87pro_spanish_usb/config.h
+new file mode 100644
+index 00000000..6d4f8c86
+--- /dev/null
++++ b/keyboards/royalkludge/r87pro_spanish_usb/config.h
+@@ -0,0 +1,56 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++
++#pragma once
++
++/* Pines de alimentación USB y LEDs del hardware R87Pro */
++#define USB_POWER_EN_PIN                    B1 // Pull-up / habilitación USB (activo en bajo)
++#define LED_POWER_EN_PIN                    A5 // Alimentación de LEDs WS2812
++#define HS_LED_BOOSTING_PIN                 D2 // Elevador de alimentación LED
++#define LED_ENABLE_ON                       1
++
++/* NKRO activo por defecto (API moderna QMK) */
++#define NKRO_DEFAULT_ON                     true
++
++/* Versión legible desde VIA/Vial (0x00020006 = v2.0.6 Vial estable) */
++#define VIA_FIRMWARE_VERSION                0x00020006
++
++/* Escaneo de matriz optimizado (10 us x 6 filas = 60 us) + Caps Word en doble Shift Izq */
++#define MATRIX_IO_DELAY                     10
++#define DOUBLE_TAP_SHIFT_TURNS_ON_CAPS_WORD
++#define CAPS_WORD_IDLE_TIMEOUT              5000
++
++/* LEDs indicadores discretos */
++#define LED_PIN_ON_STATE                    1
++#define LED_CAPS_PIN                        A9
++#define LED_WIN_PIN                         B8
++
++/* Codificador rotatorio (rueda) */
++#define ENCODER_MAP_KEY_DELAY               1
++#define ENCODER_RESOLUTION                  4
++
++/* SPI Flash externa (EEPROM wear leveling: 8 KB respaldo -> 4 KB lógicos para Vial) */
++#define SPI_DRIVER                          SPIDQ
++#define SPI_SCK_PIN                         B3
++#define SPI_MOSI_PIN                        B5
++#define SPI_MISO_PIN                        B4
++#define EXTERNAL_FLASH_SPI_SLAVE_SELECT_PIN C12
++#define WEAR_LEVELING_LOGICAL_SIZE          (WEAR_LEVELING_BACKING_SIZE / 2)
++
++/* RGB Matrix unificado (89 teclas + 33 laterales = 122 LEDs) ~60 FPS estables */
++#define RGB_MATRIX_FRAMEBUFFER_EFFECTS
++#define RGB_MATRIX_KEYPRESSES
++#define RGB_MATRIX_LED_FLUSH_LIMIT          16
++
++/* Índices LED de flechas (límites brillo/velocidad) y W/A/S/D (SOCD ON/OFF) */
++#define IND_LED_UP                          8
++#define IND_LED_DOWN                        6
++#define IND_LED_RIGHT                       7
++#define IND_LED_LEFT                        5
++#define SOCD_LED_W                          49
++#define SOCD_LED_A                          23
++#define SOCD_LED_S                          24
++#define SOCD_LED_D                          25
++
++/* WS2812 por SPI (SPIM2 @ 3 MHz) */
++#define WS2812_SPI_DRIVER                   SPIDM2
++#define WS2812_SPI_DIVISOR                  32
+diff --git a/keyboards/royalkludge/r87pro_spanish_usb/halconf.h b/keyboards/royalkludge/r87pro_spanish_usb/halconf.h
+new file mode 100644
+index 00000000..94bd7948
+--- /dev/null
++++ b/keyboards/royalkludge/r87pro_spanish_usb/halconf.h
+@@ -0,0 +1,10 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++
++#pragma once
++
++// Teclado solo-USB: sin UART serial (inalámbrico) ni callbacks EXTI (STOP LP4)
++#define HAL_USE_SERIAL    FALSE
++#define HAL_USE_SPI       TRUE
++#define PAL_USE_CALLBACKS FALSE
++
++#include_next <halconf.h>
+diff --git a/keyboards/royalkludge/r87pro_spanish_usb/keyboard.json b/keyboards/royalkludge/r87pro_spanish_usb/keyboard.json
+new file mode 100644
+index 00000000..c251afa9
+--- /dev/null
++++ b/keyboards/royalkludge/r87pro_spanish_usb/keyboard.json
+@@ -0,0 +1,1823 @@
++{
++    "manufacturer": "RK",
++    "keyboard_name": "R87Pro",
++    "maintainer": "sdk66",
++    "bootloader": "wb32-dfu",
++    "bootmagic": {
++        "matrix": [
++            0,
++            0
++        ]
++    },
++    "debounce": 6,
++    "diode_direction": "ROW2COL",
++    "eeprom": {
++        "driver": "wear_leveling",
++        "wear_leveling": {
++            "backing_size": 8192,
++            "driver": "spi_flash"
++        }
++    },
++    "encoder": {
++        "rotary": [
++            {
++                "pin_a": "B7",
++                "pin_b": "B6"
++            }
++        ]
++    },
++    "features": {
++        "command": false,
++        "console": false,
++        "extrakey": true,
++        "mousekey": true,
++        "nkro": true,
++        "rgb_matrix": true,
++        "deferred_exec": true,
++        "encoder": true,
++        "bootmagic": true
++    },
++    "dynamic_keymap": {
++        "layer_count": 5
++    },
++    "matrix_pins": {
++        "cols": [
++            "C0",
++            "C1",
++            "C2",
++            "C3",
++            "A6",
++            "B10",
++            "B11",
++            "B12",
++            "B13",
++            "B14",
++            "A10",
++            "C6",
++            "C7",
++            "C8",
++            "C9",
++            "A8",
++            "C4"
++        ],
++        "rows": [
++            "A0",
++            "A1",
++            "A2",
++            "A3",
++            "A4",
++            "C13"
++        ]
++    },
++    "processor": "WB32FQ95",
++    "rgb_matrix": {
++        "animations": {
++            "solid_color": true,
++            "breathing": true,
++            "gradient_left_right": true,
++            "cycle_left_right": true,
++            "cycle_spiral": true,
++            "hue_wave": true,
++            "solid_reactive_simple": true,
++            "solid_reactive_wide": true,
++            "splash": true,
++            "raindrops": true,
++            "digital_rain": true,
++            "typing_heatmap": true
++        },
++        "driver": "ws2812",
++        "layout": [
++            {
++                "matrix": [
++                    5,
++                    5
++                ],
++                "x": 70,
++                "y": 64,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    5,
++                    8
++                ],
++                "x": 112,
++                "y": 64,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    5,
++                    9
++                ],
++                "x": 126,
++                "y": 64,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    5,
++                    10
++                ],
++                "x": 140,
++                "y": 64,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    5,
++                    11
++                ],
++                "x": 154,
++                "y": 64,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    5,
++                    14
++                ],
++                "x": 196,
++                "y": 64,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    5,
++                    15
++                ],
++                "x": 210,
++                "y": 64,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    5,
++                    16
++                ],
++                "x": 224,
++                "y": 64,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    4,
++                    15
++                ],
++                "x": 210,
++                "y": 51,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    4,
++                    12
++                ],
++                "x": 168,
++                "y": 51,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    4,
++                    11
++                ],
++                "x": 154,
++                "y": 51,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    4,
++                    10
++                ],
++                "x": 140,
++                "y": 51,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    4,
++                    9
++                ],
++                "x": 126,
++                "y": 51,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    4,
++                    8
++                ],
++                "x": 112,
++                "y": 51,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    4,
++                    7
++                ],
++                "x": 98,
++                "y": 51,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    4,
++                    6
++                ],
++                "x": 84,
++                "y": 51,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    4,
++                    5
++                ],
++                "x": 70,
++                "y": 51,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    4,
++                    4
++                ],
++                "x": 56,
++                "y": 51,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    4,
++                    3
++                ],
++                "x": 42,
++                "y": 51,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    4,
++                    2
++                ],
++                "x": 28,
++                "y": 51,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    4,
++                    1
++                ],
++                "x": 14,
++                "y": 51,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    4,
++                    0
++                ],
++                "x": 0,
++                "y": 51,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    3,
++                    0
++                ],
++                "x": 0,
++                "y": 38,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    3,
++                    1
++                ],
++                "x": 14,
++                "y": 38,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    3,
++                    2
++                ],
++                "x": 28,
++                "y": 38,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    3,
++                    3
++                ],
++                "x": 42,
++                "y": 38,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    3,
++                    4
++                ],
++                "x": 56,
++                "y": 38,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    3,
++                    5
++                ],
++                "x": 70,
++                "y": 38,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    3,
++                    6
++                ],
++                "x": 84,
++                "y": 38,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    3,
++                    7
++                ],
++                "x": 98,
++                "y": 38,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    3,
++                    8
++                ],
++                "x": 112,
++                "y": 38,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    3,
++                    9
++                ],
++                "x": 126,
++                "y": 38,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    3,
++                    10
++                ],
++                "x": 140,
++                "y": 38,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    3,
++                    11
++                ],
++                "x": 154,
++                "y": 38,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    3,
++                    13
++                ],
++                "x": 182,
++                "y": 38,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    2,
++                    16
++                ],
++                "x": 224,
++                "y": 26,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    2,
++                    15
++                ],
++                "x": 210,
++                "y": 26,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    2,
++                    14
++                ],
++                "x": 196,
++                "y": 26,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    2,
++                    13
++                ],
++                "x": 182,
++                "y": 26,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    2,
++                    12
++                ],
++                "x": 168,
++                "y": 26,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    2,
++                    11
++                ],
++                "x": 154,
++                "y": 26,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    2,
++                    10
++                ],
++                "x": 140,
++                "y": 26,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    2,
++                    9
++                ],
++                "x": 126,
++                "y": 26,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    2,
++                    8
++                ],
++                "x": 112,
++                "y": 26,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    2,
++                    7
++                ],
++                "x": 98,
++                "y": 26,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    2,
++                    6
++                ],
++                "x": 84,
++                "y": 26,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    2,
++                    5
++                ],
++                "x": 70,
++                "y": 26,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    2,
++                    4
++                ],
++                "x": 56,
++                "y": 26,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    2,
++                    3
++                ],
++                "x": 42,
++                "y": 26,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    2,
++                    2
++                ],
++                "x": 28,
++                "y": 26,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    2,
++                    1
++                ],
++                "x": 14,
++                "y": 26,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    2,
++                    0
++                ],
++                "x": 0,
++                "y": 26,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    1,
++                    0
++                ],
++                "x": 0,
++                "y": 13,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    1,
++                    1
++                ],
++                "x": 14,
++                "y": 13,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    1,
++                    2
++                ],
++                "x": 28,
++                "y": 13,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    1,
++                    3
++                ],
++                "x": 42,
++                "y": 13,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    1,
++                    4
++                ],
++                "x": 56,
++                "y": 13,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    1,
++                    5
++                ],
++                "x": 70,
++                "y": 13,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    1,
++                    6
++                ],
++                "x": 84,
++                "y": 13,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    1,
++                    7
++                ],
++                "x": 98,
++                "y": 13,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    1,
++                    8
++                ],
++                "x": 112,
++                "y": 13,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    1,
++                    9
++                ],
++                "x": 126,
++                "y": 13,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    1,
++                    10
++                ],
++                "x": 140,
++                "y": 13,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    1,
++                    11
++                ],
++                "x": 154,
++                "y": 13,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    1,
++                    12
++                ],
++                "x": 168,
++                "y": 13,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    1,
++                    13
++                ],
++                "x": 182,
++                "y": 13,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    1,
++                    14
++                ],
++                "x": 196,
++                "y": 13,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    1,
++                    15
++                ],
++                "x": 210,
++                "y": 13,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    1,
++                    16
++                ],
++                "x": 224,
++                "y": 13,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    0,
++                    16
++                ],
++                "x": 224,
++                "y": 0,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    0,
++                    15
++                ],
++                "x": 210,
++                "y": 0,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    0,
++                    14
++                ],
++                "x": 196,
++                "y": 0,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    0,
++                    13
++                ],
++                "x": 182,
++                "y": 0,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    0,
++                    12
++                ],
++                "x": 168,
++                "y": 0,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    0,
++                    11
++                ],
++                "x": 154,
++                "y": 0,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    0,
++                    10
++                ],
++                "x": 140,
++                "y": 0,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    0,
++                    9
++                ],
++                "x": 126,
++                "y": 0,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    0,
++                    8
++                ],
++                "x": 112,
++                "y": 0,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    0,
++                    7
++                ],
++                "x": 98,
++                "y": 0,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    0,
++                    6
++                ],
++                "x": 84,
++                "y": 0,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    0,
++                    5
++                ],
++                "x": 70,
++                "y": 0,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    0,
++                    4
++                ],
++                "x": 56,
++                "y": 0,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    0,
++                    3
++                ],
++                "x": 42,
++                "y": 0,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    0,
++                    2
++                ],
++                "x": 28,
++                "y": 0,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    0,
++                    1
++                ],
++                "x": 14,
++                "y": 0,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    0,
++                    0
++                ],
++                "x": 0,
++                "y": 0,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    5,
++                    0
++                ],
++                "x": 0,
++                "y": 64,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    5,
++                    1
++                ],
++                "x": 14,
++                "y": 64,
++                "flags": 4
++            },
++            {
++                "matrix": [
++                    5,
++                    2
++                ],
++                "x": 28,
++                "y": 64,
++                "flags": 4
++            },
++            {
++                "x": 0,
++                "y": 64,
++                "flags": 2
++            },
++            {
++                "x": 7,
++                "y": 64,
++                "flags": 2
++            },
++            {
++                "x": 14,
++                "y": 64,
++                "flags": 2
++            },
++            {
++                "x": 21,
++                "y": 64,
++                "flags": 2
++            },
++            {
++                "x": 28,
++                "y": 64,
++                "flags": 2
++            },
++            {
++                "x": 35,
++                "y": 64,
++                "flags": 2
++            },
++            {
++                "x": 42,
++                "y": 64,
++                "flags": 2
++            },
++            {
++                "x": 49,
++                "y": 64,
++                "flags": 2
++            },
++            {
++                "x": 56,
++                "y": 64,
++                "flags": 2
++            },
++            {
++                "x": 63,
++                "y": 64,
++                "flags": 2
++            },
++            {
++                "x": 70,
++                "y": 64,
++                "flags": 2
++            },
++            {
++                "x": 77,
++                "y": 64,
++                "flags": 2
++            },
++            {
++                "x": 84,
++                "y": 64,
++                "flags": 2
++            },
++            {
++                "x": 91,
++                "y": 64,
++                "flags": 2
++            },
++            {
++                "x": 98,
++                "y": 64,
++                "flags": 2
++            },
++            {
++                "x": 105,
++                "y": 64,
++                "flags": 2
++            },
++            {
++                "x": 112,
++                "y": 64,
++                "flags": 2
++            },
++            {
++                "x": 119,
++                "y": 64,
++                "flags": 2
++            },
++            {
++                "x": 126,
++                "y": 64,
++                "flags": 2
++            },
++            {
++                "x": 133,
++                "y": 64,
++                "flags": 2
++            },
++            {
++                "x": 140,
++                "y": 64,
++                "flags": 2
++            },
++            {
++                "x": 147,
++                "y": 64,
++                "flags": 2
++            },
++            {
++                "x": 154,
++                "y": 64,
++                "flags": 2
++            },
++            {
++                "x": 161,
++                "y": 64,
++                "flags": 2
++            },
++            {
++                "x": 168,
++                "y": 64,
++                "flags": 2
++            },
++            {
++                "x": 175,
++                "y": 64,
++                "flags": 2
++            },
++            {
++                "x": 182,
++                "y": 64,
++                "flags": 2
++            },
++            {
++                "x": 189,
++                "y": 64,
++                "flags": 2
++            },
++            {
++                "x": 196,
++                "y": 64,
++                "flags": 2
++            },
++            {
++                "x": 203,
++                "y": 64,
++                "flags": 2
++            },
++            {
++                "x": 210,
++                "y": 64,
++                "flags": 2
++            },
++            {
++                "x": 217,
++                "y": 64,
++                "flags": 2
++            },
++            {
++                "x": 224,
++                "y": 64,
++                "flags": 2
++            }
++        ],
++        "max_brightness": 90,
++        "val_steps": 18,
++        "speed_steps": 40,
++        "default": {
++            "animation": "solid_color",
++            "hue": 0,
++            "sat": 0,
++            "val": 54,
++            "speed": 128
++        },
++        "sleep": true
++    },
++    "tap_keycode_delay": 10,
++    "url": "https://www.rkgaming.com",
++    "usb": {
++        "device_version": "0.0.6",
++        "pid": "0xE4CF",
++        "suspend_wakeup_delay": 200,
++        "vid": "0x342D"
++    },
++    "ws2812": {
++        "pin": "B15",
++        "driver": "spi"
++    },
++    "layouts": {
++        "LAYOUT": {
++            "layout": [
++                {
++                    "matrix": [
++                        0,
++                        0
++                    ],
++                    "x": 0,
++                    "y": 0.25
++                },
++                {
++                    "matrix": [
++                        0,
++                        1
++                    ],
++                    "x": 1.25,
++                    "y": 0.25
++                },
++                {
++                    "matrix": [
++                        0,
++                        2
++                    ],
++                    "x": 2.25,
++                    "y": 0.25
++                },
++                {
++                    "matrix": [
++                        0,
++                        3
++                    ],
++                    "x": 3.25,
++                    "y": 0.25
++                },
++                {
++                    "matrix": [
++                        0,
++                        4
++                    ],
++                    "x": 4.25,
++                    "y": 0.25
++                },
++                {
++                    "matrix": [
++                        0,
++                        5
++                    ],
++                    "x": 5.5,
++                    "y": 0.25
++                },
++                {
++                    "matrix": [
++                        0,
++                        6
++                    ],
++                    "x": 6.5,
++                    "y": 0.25
++                },
++                {
++                    "matrix": [
++                        0,
++                        7
++                    ],
++                    "x": 7.5,
++                    "y": 0.25
++                },
++                {
++                    "matrix": [
++                        0,
++                        8
++                    ],
++                    "x": 8.5,
++                    "y": 0.25
++                },
++                {
++                    "matrix": [
++                        0,
++                        9
++                    ],
++                    "x": 9.75,
++                    "y": 0.25
++                },
++                {
++                    "matrix": [
++                        0,
++                        10
++                    ],
++                    "x": 10.75,
++                    "y": 0.25
++                },
++                {
++                    "matrix": [
++                        0,
++                        11
++                    ],
++                    "x": 11.75,
++                    "y": 0.25
++                },
++                {
++                    "matrix": [
++                        0,
++                        12
++                    ],
++                    "x": 12.75,
++                    "y": 0.25
++                },
++                {
++                    "matrix": [
++                        0,
++                        13
++                    ],
++                    "x": 14,
++                    "y": 0.25
++                },
++                {
++                    "matrix": [
++                        0,
++                        14
++                    ],
++                    "x": 15.25,
++                    "y": 0.25
++                },
++                {
++                    "matrix": [
++                        0,
++                        15
++                    ],
++                    "x": 16.25,
++                    "y": 0.25
++                },
++                {
++                    "matrix": [
++                        0,
++                        16
++                    ],
++                    "x": 17.25,
++                    "y": 0.25
++                },
++                {
++                    "matrix": [
++                        1,
++                        0
++                    ],
++                    "x": 0,
++                    "y": 1.5
++                },
++                {
++                    "matrix": [
++                        1,
++                        1
++                    ],
++                    "x": 1,
++                    "y": 1.5
++                },
++                {
++                    "matrix": [
++                        1,
++                        2
++                    ],
++                    "x": 2,
++                    "y": 1.5
++                },
++                {
++                    "matrix": [
++                        1,
++                        3
++                    ],
++                    "x": 3,
++                    "y": 1.5
++                },
++                {
++                    "matrix": [
++                        1,
++                        4
++                    ],
++                    "x": 4,
++                    "y": 1.5
++                },
++                {
++                    "matrix": [
++                        1,
++                        5
++                    ],
++                    "x": 5,
++                    "y": 1.5
++                },
++                {
++                    "matrix": [
++                        1,
++                        6
++                    ],
++                    "x": 6,
++                    "y": 1.5
++                },
++                {
++                    "matrix": [
++                        1,
++                        7
++                    ],
++                    "x": 7,
++                    "y": 1.5
++                },
++                {
++                    "matrix": [
++                        1,
++                        8
++                    ],
++                    "x": 8,
++                    "y": 1.5
++                },
++                {
++                    "matrix": [
++                        1,
++                        9
++                    ],
++                    "x": 9,
++                    "y": 1.5
++                },
++                {
++                    "matrix": [
++                        1,
++                        10
++                    ],
++                    "x": 10,
++                    "y": 1.5
++                },
++                {
++                    "matrix": [
++                        1,
++                        11
++                    ],
++                    "x": 11,
++                    "y": 1.5
++                },
++                {
++                    "matrix": [
++                        1,
++                        12
++                    ],
++                    "x": 12,
++                    "y": 1.5
++                },
++                {
++                    "matrix": [
++                        1,
++                        13
++                    ],
++                    "x": 13,
++                    "y": 1.5,
++                    "w": 2
++                },
++                {
++                    "matrix": [
++                        1,
++                        14
++                    ],
++                    "x": 15.25,
++                    "y": 1.5
++                },
++                {
++                    "matrix": [
++                        1,
++                        15
++                    ],
++                    "x": 16.25,
++                    "y": 1.5
++                },
++                {
++                    "matrix": [
++                        1,
++                        16
++                    ],
++                    "x": 17.25,
++                    "y": 1.5
++                },
++                {
++                    "matrix": [
++                        2,
++                        0
++                    ],
++                    "x": 0,
++                    "y": 2.5,
++                    "w": 1.5
++                },
++                {
++                    "matrix": [
++                        2,
++                        1
++                    ],
++                    "x": 1.5,
++                    "y": 2.5
++                },
++                {
++                    "matrix": [
++                        2,
++                        2
++                    ],
++                    "x": 2.5,
++                    "y": 2.5
++                },
++                {
++                    "matrix": [
++                        2,
++                        3
++                    ],
++                    "x": 3.5,
++                    "y": 2.5
++                },
++                {
++                    "matrix": [
++                        2,
++                        4
++                    ],
++                    "x": 4.5,
++                    "y": 2.5
++                },
++                {
++                    "matrix": [
++                        2,
++                        5
++                    ],
++                    "x": 5.5,
++                    "y": 2.5
++                },
++                {
++                    "matrix": [
++                        2,
++                        6
++                    ],
++                    "x": 6.5,
++                    "y": 2.5
++                },
++                {
++                    "matrix": [
++                        2,
++                        7
++                    ],
++                    "x": 7.5,
++                    "y": 2.5
++                },
++                {
++                    "matrix": [
++                        2,
++                        8
++                    ],
++                    "x": 8.5,
++                    "y": 2.5
++                },
++                {
++                    "matrix": [
++                        2,
++                        9
++                    ],
++                    "x": 9.5,
++                    "y": 2.5
++                },
++                {
++                    "matrix": [
++                        2,
++                        10
++                    ],
++                    "x": 10.5,
++                    "y": 2.5
++                },
++                {
++                    "matrix": [
++                        2,
++                        11
++                    ],
++                    "x": 11.5,
++                    "y": 2.5
++                },
++                {
++                    "matrix": [
++                        2,
++                        12
++                    ],
++                    "x": 12.5,
++                    "y": 2.5
++                },
++                {
++                    "matrix": [
++                        2,
++                        13
++                    ],
++                    "x": 13.5,
++                    "y": 2.5,
++                    "w": 1.25,
++                    "h": 2
++                },
++                {
++                    "matrix": [
++                        2,
++                        14
++                    ],
++                    "x": 15.25,
++                    "y": 2.5
++                },
++                {
++                    "matrix": [
++                        2,
++                        15
++                    ],
++                    "x": 16.25,
++                    "y": 2.5
++                },
++                {
++                    "matrix": [
++                        2,
++                        16
++                    ],
++                    "x": 17.25,
++                    "y": 2.5
++                },
++                {
++                    "matrix": [
++                        3,
++                        0
++                    ],
++                    "x": 0,
++                    "y": 3.5,
++                    "w": 1.75
++                },
++                {
++                    "matrix": [
++                        3,
++                        1
++                    ],
++                    "x": 1.75,
++                    "y": 3.5
++                },
++                {
++                    "matrix": [
++                        3,
++                        2
++                    ],
++                    "x": 2.75,
++                    "y": 3.5
++                },
++                {
++                    "matrix": [
++                        3,
++                        3
++                    ],
++                    "x": 3.75,
++                    "y": 3.5
++                },
++                {
++                    "matrix": [
++                        3,
++                        4
++                    ],
++                    "x": 4.75,
++                    "y": 3.5
++                },
++                {
++                    "matrix": [
++                        3,
++                        5
++                    ],
++                    "x": 5.75,
++                    "y": 3.5
++                },
++                {
++                    "matrix": [
++                        3,
++                        6
++                    ],
++                    "x": 6.75,
++                    "y": 3.5
++                },
++                {
++                    "matrix": [
++                        3,
++                        7
++                    ],
++                    "x": 7.75,
++                    "y": 3.5
++                },
++                {
++                    "matrix": [
++                        3,
++                        8
++                    ],
++                    "x": 8.75,
++                    "y": 3.5
++                },
++                {
++                    "matrix": [
++                        3,
++                        9
++                    ],
++                    "x": 9.75,
++                    "y": 3.5
++                },
++                {
++                    "matrix": [
++                        3,
++                        10
++                    ],
++                    "x": 10.75,
++                    "y": 3.5
++                },
++                {
++                    "matrix": [
++                        3,
++                        11
++                    ],
++                    "x": 11.75,
++                    "y": 3.5
++                },
++                {
++                    "matrix": [
++                        3,
++                        13
++                    ],
++                    "x": 12.75,
++                    "y": 3.5,
++                    "w": 2.25
++                },
++                {
++                    "matrix": [
++                        3,
++                        14
++                    ],
++                    "x": 17.25,
++                    "y": 0.25
++                },
++                {
++                    "matrix": [
++                        4,
++                        0
++                    ],
++                    "x": 0,
++                    "y": 4.5,
++                    "w": 2.25
++                },
++                {
++                    "matrix": [
++                        4,
++                        1
++                    ],
++                    "x": 2.25,
++                    "y": 4.5
++                },
++                {
++                    "matrix": [
++                        4,
++                        2
++                    ],
++                    "x": 3.25,
++                    "y": 4.5
++                },
++                {
++                    "matrix": [
++                        4,
++                        3
++                    ],
++                    "x": 4.25,
++                    "y": 4.5
++                },
++                {
++                    "matrix": [
++                        4,
++                        4
++                    ],
++                    "x": 5.25,
++                    "y": 4.5
++                },
++                {
++                    "matrix": [
++                        4,
++                        5
++                    ],
++                    "x": 6.25,
++                    "y": 4.5
++                },
++                {
++                    "matrix": [
++                        4,
++                        6
++                    ],
++                    "x": 7.25,
++                    "y": 4.5
++                },
++                {
++                    "matrix": [
++                        4,
++                        7
++                    ],
++                    "x": 8.25,
++                    "y": 4.5
++                },
++                {
++                    "matrix": [
++                        4,
++                        8
++                    ],
++                    "x": 9.25,
++                    "y": 4.5
++                },
++                {
++                    "matrix": [
++                        4,
++                        9
++                    ],
++                    "x": 10.25,
++                    "y": 4.5
++                },
++                {
++                    "matrix": [
++                        4,
++                        10
++                    ],
++                    "x": 11.25,
++                    "y": 4.5
++                },
++                {
++                    "matrix": [
++                        4,
++                        11
++                    ],
++                    "x": 12.25,
++                    "y": 4.5
++                },
++                {
++                    "matrix": [
++                        4,
++                        12
++                    ],
++                    "x": 13.25,
++                    "y": 4.5,
++                    "w": 1.75
++                },
++                {
++                    "matrix": [
++                        4,
++                        15
++                    ],
++                    "x": 16.25,
++                    "y": 4.5
++                },
++                {
++                    "matrix": [
++                        5,
++                        0
++                    ],
++                    "x": 0,
++                    "y": 5.5,
++                    "w": 1.25
++                },
++                {
++                    "matrix": [
++                        5,
++                        1
++                    ],
++                    "x": 1.25,
++                    "y": 5.5,
++                    "w": 1.25
++                },
++                {
++                    "matrix": [
++                        5,
++                        2
++                    ],
++                    "x": 2.5,
++                    "y": 5.5,
++                    "w": 1.25
++                },
++                {
++                    "matrix": [
++                        5,
++                        5
++                    ],
++                    "x": 3.75,
++                    "y": 5.5,
++                    "w": 6.25
++                },
++                {
++                    "matrix": [
++                        5,
++                        8
++                    ],
++                    "x": 10,
++                    "y": 5.5,
++                    "w": 1.25
++                },
++                {
++                    "matrix": [
++                        5,
++                        9
++                    ],
++                    "x": 11.25,
++                    "y": 5.5,
++                    "w": 1.25
++                },
++                {
++                    "matrix": [
++                        5,
++                        10
++                    ],
++                    "x": 12.5,
++                    "y": 5.5,
++                    "w": 1.25
++                },
++                {
++                    "matrix": [
++                        5,
++                        11
++                    ],
++                    "x": 13.75,
++                    "y": 5.5,
++                    "w": 1.25
++                },
++                {
++                    "matrix": [
++                        5,
++                        14
++                    ],
++                    "x": 15.25,
++                    "y": 5.5
++                },
++                {
++                    "matrix": [
++                        5,
++                        15
++                    ],
++                    "x": 16.25,
++                    "y": 5.5
++                },
++                {
++                    "matrix": [
++                        5,
++                        16
++                    ],
++                    "x": 17.25,
++                    "y": 5.5
++                }
++            ]
++        }
++    }
++}
+diff --git a/keyboards/royalkludge/r87pro_spanish_usb/keymaps/vial/config.h b/keyboards/royalkludge/r87pro_spanish_usb/keymaps/vial/config.h
+new file mode 100644
+index 00000000..964351a6
+--- /dev/null
++++ b/keyboards/royalkludge/r87pro_spanish_usb/keymaps/vial/config.h
+@@ -0,0 +1,10 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++
++#pragma once
++
++/* UID único de 8 bytes para Vial (R87Pro USB ISO Español) */
++#define VIAL_KEYBOARD_UID {0x52, 0x38, 0x37, 0x50, 0xE4, 0xCF, 0x00, 0x06}
++
++/* Combo de desbloqueo Vial: Esc ([0,0]) + Enter ([2,13]) verificados en REV_0004 */
++#define VIAL_UNLOCK_COMBO_ROWS { 0, 2 }
++#define VIAL_UNLOCK_COMBO_COLS { 0, 13 }
+diff --git a/keyboards/royalkludge/r87pro_spanish_usb/keymaps/vial/keymap.c b/keyboards/royalkludge/r87pro_spanish_usb/keymaps/vial/keymap.c
+new file mode 100644
+index 00000000..44da43c2
+--- /dev/null
++++ b/keyboards/royalkludge/r87pro_spanish_usb/keymaps/vial/keymap.c
+@@ -0,0 +1,71 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++// Vial keymap for Royal Kludge R87Pro USB Spanish ISO (verified against REV_0004)
++
++#include QMK_KEYBOARD_H
++
++enum layers {
++    _BL = 0,
++    _FL,
++    _L2,
++    _L3,
++    _DEFA,
++};
++
++// clang-format off
++const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
++
++    /* Capa 0: Windows ISO Español (100 % idéntica al REV_0004 físico) */
++    [_BL] = LAYOUT(
++        KC_ESC,   KC_F1,    KC_F2,    KC_F3,    KC_F4,    KC_F5,    KC_F6,    KC_F7,    KC_F8,    KC_F9,    KC_F10,   KC_F11,   KC_F12,   KC_CALC,  KC_PSCR,   KC_SCRL,  KC_PAUSE,
++        KC_GRV,   KC_1,     KC_2,     KC_3,     KC_4,     KC_5,     KC_6,     KC_7,     KC_8,     KC_9,     KC_0,     KC_MINS,  KC_EQL,   KC_BSPC,  KC_INS,    KC_HOME,  KC_PGUP,
++        KC_TAB,   KC_Q,     KC_W,     KC_E,     KC_R,     KC_T,     KC_Y,     KC_U,     KC_I,     KC_O,     KC_P,     KC_LBRC,  KC_RBRC,  KC_ENT,   KC_DEL,    KC_END,   KC_PGDN,
++        KC_CAPS,  KC_A,     KC_S,     KC_D,     KC_F,     KC_G,     KC_H,     KC_J,     KC_K,     KC_L,     KC_SCLN,  KC_QUOT,            KC_BSLS,  KC_MUTE,
++        KC_LSFT,  KC_NUBS,  KC_Z,     KC_X,     KC_C,     KC_V,     KC_B,     KC_N,     KC_M,     KC_COMM,  KC_DOT,   KC_SLSH,  KC_RSFT,                       KC_UP,
++        KC_LCTL,  KC_LGUI,  KC_LALT,                      KC_SPC,                       KC_RALT,  MO(_FL),  KC_APP,   KC_RCTL,                      KC_LEFT,   KC_DOWN,  KC_RGHT),
++
++    /* Capa 1: Fn limpia (multimedia, luces RM_*, Win Lock, SOCD en Fn+ImprPant, EE_CLR 3s y DFU seguro) */
++    [_FL] = LAYOUT(
++        _______,  KC_MYCM,  KC_WHOM,  KC_MAIL,  KC_CALC,  KC_MSEL,  KC_MSTP,  KC_MPRV,  KC_MPLY,  KC_MNXT,  KC_MUTE,  KC_VOLD,  KC_VOLU,  KC_CALC,  QK_KB_0,   RM_NEXT,  _______,
++        _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  RM_TOGG,  _______,   RM_HUEU,  KC_PAUSE,
++        _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,   _______,  _______,
++        _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,            _______,  _______,
++        _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  MO(_DEFA),                     RM_VALU,
++        _______,  GU_TOGG,  _______,                      EE_CLR,                       _______,  _______,  _______,  KC_RCTL,                      RM_SPDD,   RM_VALD,  RM_SPDU),
++
++    /* Capas 2 y 3 libres para personalizar desde Vial */
++    [_L2] = LAYOUT(
++        _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,   _______,  _______,
++        _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,   _______,  _______,
++        _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,   _______,  _______,
++        _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,            _______,  _______,
++        _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,                       _______,
++        _______,  _______,  _______,                      _______,                      _______,  _______,  _______,  _______,                      _______,   _______,  _______),
++
++    [_L3] = LAYOUT(
++        _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,   _______,  _______,
++        _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,   _______,  _______,
++        _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,   _______,  _______,
++        _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,            _______,  _______,
++        _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,                       _______,
++        _______,  _______,  _______,                      _______,                      _______,  _______,  _______,  _______,                      _______,   _______,  _______),
++
++    /* Capa 4: Bootloader seguro (Fn -> Shift Dcho -> Esc -> QK_BOOT sin borrar EEPROM) */
++    [_DEFA] = LAYOUT(
++        QK_BOOT,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,   _______,  _______,
++        _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,   _______,  _______,
++        _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,   _______,  _______,
++        _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,            _______,  _______,
++        _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,                       _______,
++        _______,  _______,  _______,                      _______,                      _______,  _______,  _______,  _______,                      _______,   _______,  _______),
++};
++
++#ifdef ENCODER_MAP_ENABLE
++const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
++    [_BL]   = {ENCODER_CCW_CW(KC_VOLD, KC_VOLU)},
++    [_FL]   = {ENCODER_CCW_CW(RM_PREV, RM_NEXT)},
++    [_L2]   = {ENCODER_CCW_CW(KC_VOLD, KC_VOLU)},
++    [_L3]   = {ENCODER_CCW_CW(RM_PREV, RM_NEXT)},
++    [_DEFA] = {ENCODER_CCW_CW(_______, _______)}
++};
++#endif
++// clang-format on
+diff --git a/keyboards/royalkludge/r87pro_spanish_usb/keymaps/vial/rules.mk b/keyboards/royalkludge/r87pro_spanish_usb/keymaps/vial/rules.mk
+new file mode 100644
+index 00000000..6dc6b266
+--- /dev/null
++++ b/keyboards/royalkludge/r87pro_spanish_usb/keymaps/vial/rules.mk
+@@ -0,0 +1,4 @@
++VIA_ENABLE = yes
++VIAL_ENABLE = yes
++VIALRGB_ENABLE = yes
++ENCODER_MAP_ENABLE = yes
+diff --git a/keyboards/royalkludge/r87pro_spanish_usb/keymaps/vial/vial.json b/keyboards/royalkludge/r87pro_spanish_usb/keymaps/vial/vial.json
+new file mode 100644
+index 00000000..d40a320f
+--- /dev/null
++++ b/keyboards/royalkludge/r87pro_spanish_usb/keymaps/vial/vial.json
+@@ -0,0 +1,152 @@
++{
++  "name": "R87Pro USB ES (Vial)",
++  "vendorId": "0x342D",
++  "productId": "0xE4CF",
++  "lighting": "vialrgb",
++  "customKeycodes": [
++    {
++      "name": "SOCD Toggle",
++      "title": "Toggle Hardware SOCD / Snap Tap (A/D & W/S)",
++      "shortName": "SOCD"
++    }
++  ],
++  "matrix": { "rows": 6, "cols": 17 },
++  "layouts": {
++    "keymap": [
++      [
++        { "x": 16.25, "c": "#aaaaaa" },
++        "0,0\n\n\n\n\n\n\n\n\ne",
++        "0,1\n\n\n\n\n\n\n\n\ne"
++      ],
++      [
++        { "y": 0.25, "c": "#777777" },
++        "0,0",
++        { "x": 0.25, "c": "#cccccc" },
++        "0,1",
++        "0,2",
++        "0,3",
++        "0,4",
++        { "x": 0.25 },
++        "0,5",
++        "0,6",
++        "0,7",
++        "0,8",
++        { "x": 0.25 },
++        "0,9",
++        "0,10",
++        "0,11",
++        "0,12",
++        { "x": 0.25, "c": "#aaaaaa" },
++        "0,13",
++        { "x": 0.25 },
++        "0,14",
++        "0,15",
++        "3,14"
++      ],
++      [
++        { "y": 0.25, "c": "#cccccc" },
++        "1,0",
++        "1,1",
++        "1,2",
++        "1,3",
++        "1,4",
++        "1,5",
++        "1,6",
++        "1,7",
++        "1,8",
++        "1,9",
++        "1,10",
++        "1,11",
++        "1,12",
++        { "c": "#aaaaaa", "w": 2 },
++        "1,13",
++        { "x": 0.25 },
++        "1,14",
++        "1,15",
++        "1,16"
++      ],
++      [
++        { "c": "#aaaaaa", "w": 1.5 },
++        "2,0",
++        { "c": "#cccccc" },
++        "2,1",
++        "2,2",
++        "2,3",
++        "2,4",
++        "2,5",
++        "2,6",
++        "2,7",
++        "2,8",
++        "2,9",
++        "2,10",
++        "2,11",
++        "2,12",
++        { "x": 0.25, "c": "#777777", "w": 1.25, "h": 2, "w2": 1.5, "h2": 1, "x2": -0.25 },
++        "2,13",
++        { "x": 0.25, "c": "#aaaaaa" },
++        "2,14",
++        "2,15",
++        "2,16"
++      ],
++      [
++        { "c": "#aaaaaa", "w": 1.75 },
++        "3,0",
++        { "c": "#cccccc" },
++        "3,1",
++        "3,2",
++        "3,3",
++        "3,4",
++        "3,5",
++        "3,6",
++        "3,7",
++        "3,8",
++        "3,9",
++        "3,10",
++        "3,11",
++        "3,13"
++      ],
++      [
++        { "c": "#aaaaaa", "w": 1.25 },
++        "4,0",
++        { "c": "#cccccc" },
++        "4,1",
++        "4,2",
++        "4,3",
++        "4,4",
++        "4,5",
++        "4,6",
++        "4,7",
++        "4,8",
++        "4,9",
++        "4,10",
++        "4,11",
++        { "c": "#aaaaaa", "w": 2.75 },
++        "4,12",
++        { "x": 1.25 },
++        "4,15"
++      ],
++      [
++        { "c": "#aaaaaa", "w": 1.25 },
++        "5,0",
++        { "w": 1.25 },
++        "5,1",
++        { "w": 1.25 },
++        "5,2",
++        { "c": "#cccccc", "w": 6.25 },
++        "5,5",
++        { "c": "#aaaaaa", "w": 1.25 },
++        "5,8",
++        { "w": 1.25 },
++        "5,9",
++        { "w": 1.25 },
++        "5,10",
++        { "w": 1.25 },
++        "5,11",
++        { "x": 0.25 },
++        "5,14",
++        "5,15",
++        "5,16"
++      ]
++    ]
++  }
++}
+diff --git a/keyboards/royalkludge/r87pro_spanish_usb/mcuconf.h b/keyboards/royalkludge/r87pro_spanish_usb/mcuconf.h
+new file mode 100644
+index 00000000..0ecbdeea
+--- /dev/null
++++ b/keyboards/royalkludge/r87pro_spanish_usb/mcuconf.h
+@@ -0,0 +1,44 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++
++#pragma once
++
++#include_next <mcuconf.h>
++
++/* Oscilador interno LSI (40 kHz) requerido por el Watchdog hardware IWDG */
++#undef WB32_LSI_ENABLED
++#define WB32_LSI_ENABLED TRUE
++
++/* Duración estándar USB 2.0 para Remote Wakeup (10 ms) */
++#undef WB32_USB_HOST_WAKEUP_DURATION
++#define WB32_USB_HOST_WAKEUP_DURATION 10
++
++/* Prioridad IRQ USB más alta que SysTick (8), WS2812 SPIM2 (9) y Flash QSPI (10) */
++#undef WB32_USB_USB1_IRQ_PRIORITY
++#define WB32_USB_USB1_IRQ_PRIORITY 6
++
++/* UART3 desactivada (modelo cableado sin módulo inalámbrico) */
++#undef WB32_SERIAL_USE_UART3
++#define WB32_SERIAL_USE_UART3 FALSE
++
++/* SPI para WS2812 (SPIM2) y Flash externa EEPROM (QSPI) */
++#undef WB32_SPI_USE_SPIM2
++#define WB32_SPI_USE_SPIM2 TRUE
++
++#undef WB32_SPI_USE_QSPI
++#define WB32_SPI_USE_QSPI TRUE
++
++#undef WB32_SPI_SPIM2_IRQ_PRIORITY
++#define WB32_SPI_SPIM2_IRQ_PRIORITY 9
++
++#undef WB32_SPI_QSPI_IRQ_PRIORITY
++#define WB32_SPI_QSPI_IRQ_PRIORITY 10
++
++/* Reloj del sistema: 12 MHz / 2 * 16 = 96 MHz; USB = 96 / 2 = 48 MHz */
++#undef WB32_PLLDIV_VALUE
++#define WB32_PLLDIV_VALUE 2
++
++#undef WB32_PLLMUL_VALUE
++#define WB32_PLLMUL_VALUE 16
++
++#undef WB32_USBPRE
++#define WB32_USBPRE WB32_USBPRE_DIV2
+diff --git a/keyboards/royalkludge/r87pro_spanish_usb/r87pro_spanish_usb.c b/keyboards/royalkludge/r87pro_spanish_usb/r87pro_spanish_usb.c
+new file mode 100644
+index 00000000..c3ea64c2
+--- /dev/null
++++ b/keyboards/royalkludge/r87pro_spanish_usb/r87pro_spanish_usb.c
+@@ -0,0 +1,569 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++// Hardened wired-USB Vial firmware for Royal Kludge R87Pro USB (WB32FQ95xC)
++
++#include QMK_KEYBOARD_H
++#include <hal.h>
++#include "usb_main.h"
++#include "via.h"
++#ifdef VIAL_ENABLE
++#    include "vial.h"
++#endif
++
++/* =========================================================================
++ * Watchdog hardware independiente (IWDG) + Recuperación ante HardFault
++ * ========================================================================= */
++static bool iwdg_reset_detected = false;
++static bool usb_is_suspended    = false;
++
++static void wb32_iwdg_init(void) {
++    if (RCC->RSTSTAT & RCC_RSTSTAT_IWDGRSTF) {
++        iwdg_reset_detected = true;
++    }
++
++    /* Habilitar relojes AHB y contador del periférico IWDG (LSI = 40 kHz) */
++    RCC->AHBENR0 |= RCC_AHBENR0_IWDGEN;
++    RCC->IWDGCLKENR |= RCC_IWDGCLKENR_IWDGCLKEN;
++
++    /* Timeout = 2500 / (40000 / 64) = 4.0 segundos */
++    IWDG->KR = 0x5555U;
++    for (uint32_t t = 0; t < 100000U && (IWDG->SR & IWDG_SR_PVU); t++) {}
++    IWDG->PR = 0x04U; /* Prescaler /64 -> 625 Hz */
++    for (uint32_t t = 0; t < 100000U && (IWDG->SR & IWDG_SR_RVU); t++) {}
++    IWDG->RLR = 2500U;
++    IWDG->KR  = 0xAAAAU;
++    IWDG->KR  = 0xCCCCU;
++}
++
++static inline void wb32_iwdg_feed(void) {
++    IWDG->KR = 0xAAAAU;
++}
++
++/* Sobrescribe el manejador débil de ChibiOS para HardFault/BusFault/UsageFault */
++void _unhandled_exception(void) {
++    NVIC_SystemReset();
++    while (1) {}
++}
++
++/* =========================================================================
++ * Supervisión activa de salud USB (recuperación automática si USB se atasca)
++ * ========================================================================= */
++static uint32_t usb_stuck_ready_timer   = 0;
++static uint32_t usb_last_recovery_timer = 0;
++static uint8_t  usb_recovery_count      = 0;
++
++static void usb_health_watchdog_task(void) {
++    usbstate_t st = USB_DRIVER.state;
++
++    if (st == USB_ACTIVE || st == USB_SUSPENDED) {
++        usb_stuck_ready_timer = 0;
++        return;
++    }
++
++    /* Si el controlador USB queda atascado en USB_READY > 10 s sin enumerar */
++    if (st == USB_READY) {
++        if (usb_stuck_ready_timer == 0) {
++            usb_stuck_ready_timer = timer_read32();
++        } else if (timer_elapsed32(usb_stuck_ready_timer) >= 10000U) {
++            if (usb_last_recovery_timer == 0 || timer_elapsed32(usb_last_recovery_timer) >= 15000U) {
++                wb32_iwdg_feed();
++                restart_usb_driver(&USBD1);
++                wb32_iwdg_feed();
++                usb_last_recovery_timer = timer_read32();
++                usb_stuck_ready_timer   = 0;
++                if (usb_recovery_count < 255) {
++                    usb_recovery_count++;
++                }
++            }
++        }
++    }
++}
++
++/* =========================================================================
++ * Configuración persistente del teclado (EEPROM)
++ * ========================================================================= */
++#define CONFINFO_MAGIC 0xB6U
++
++typedef union {
++    uint32_t raw;
++    struct {
++        uint8_t  socd_enable : 1;
++        uint8_t  reserved    : 7;
++        uint8_t  magic;
++        uint16_t pad;
++    };
++} confinfo_t;
++static confinfo_t confinfo;
++
++static uint32_t ee_clr_timer = 0;
++
++/* Indicadores visuales ligeros integrados (sin dependencias externas) */
++static uint32_t limit_blink_timer = 0;
++static uint8_t  limit_blink_steps = 0;
++static uint32_t reset_blink_timer = 0;
++static uint8_t  reset_blink_steps = 0;
++static uint32_t socd_blink_timer  = 0;
++static uint8_t  socd_blink_steps  = 0;
++
++static void trigger_limit_blink(void) {
++    limit_blink_steps = 6; /* 3 parpadeos blancos en flechas */
++    limit_blink_timer = timer_read32();
++}
++
++static void trigger_reset_blink(void) {
++    reset_blink_steps = 6; /* 3 parpadeos blancos en todo el teclado */
++    reset_blink_timer = timer_read32();
++}
++
++static void trigger_socd_blink(void) {
++    socd_blink_steps = 6; /* 3 parpadeos verde/rojo en W/A/S/D */
++    socd_blink_timer = timer_read32();
++}
++
++/* =========================================================================
++ * SOCD / Snap Tap por hardware (pares A/D y W/S, desactivado por defecto)
++ * ========================================================================= */
++#define KC_SOCD_TOG QK_KB_0
++
++typedef struct {
++    uint8_t k1;
++    uint8_t k2;
++    bool    p1;
++    bool    p2;
++    uint8_t active;
++} socd_pair_t;
++
++static socd_pair_t socd_pairs[2] = {
++    {.k1 = KC_A, .k2 = KC_D, .p1 = false, .p2 = false, .active = 0},
++    {.k1 = KC_W, .k2 = KC_S, .p1 = false, .p2 = false, .active = 0},
++};
++
++static void socd_reset_state(void) {
++    for (uint8_t i = 0; i < ARRAY_SIZE(socd_pairs); i++) {
++        if (socd_pairs[i].active) {
++            unregister_code(socd_pairs[i].active);
++        }
++        socd_pairs[i].p1     = false;
++        socd_pairs[i].p2     = false;
++        socd_pairs[i].active = 0;
++    }
++}
++
++static bool socd_process_key(uint16_t keycode, keyrecord_t *record) {
++    if (!confinfo.socd_enable) {
++        return true;
++    }
++#ifdef CAPS_WORD_ENABLE
++    if (is_caps_word_on() && !socd_pairs[0].p1 && !socd_pairs[0].p2 && !socd_pairs[1].p1 && !socd_pairs[1].p2) {
++        return true;
++    }
++#endif
++
++    for (uint8_t i = 0; i < ARRAY_SIZE(socd_pairs); i++) {
++        socd_pair_t *pair = &socd_pairs[i];
++        if (keycode == pair->k1) {
++            if (record->event.pressed) {
++                pair->p1 = true;
++                if (pair->active == pair->k2) {
++                    unregister_code(pair->k2);
++                }
++                register_code(pair->k1);
++                pair->active = pair->k1;
++            } else {
++                pair->p1 = false;
++                if (pair->active == pair->k1) {
++                    unregister_code(pair->k1);
++                    if (pair->p2) {
++                        register_code(pair->k2);
++                        pair->active = pair->k2;
++                    } else {
++                        pair->active = 0;
++                    }
++                }
++            }
++            return false;
++        } else if (keycode == pair->k2) {
++            if (record->event.pressed) {
++                pair->p2 = true;
++                if (pair->active == pair->k1) {
++                    unregister_code(pair->k1);
++                }
++                register_code(pair->k2);
++                pair->active = pair->k2;
++            } else {
++                pair->p2 = false;
++                if (pair->active == pair->k2) {
++                    unregister_code(pair->k2);
++                    if (pair->p1) {
++                        register_code(pair->k1);
++                        pair->active = pair->k1;
++                    } else {
++                        pair->active = 0;
++                    }
++                }
++            }
++            return false;
++        }
++    }
++    return true;
++}
++
++#ifdef CAPS_WORD_ENABLE
++/* Caps Word adaptado al teclado ISO Español: Ñ (KC_SCLN) y guion/guion bajo (KC_SLSH) */
++bool caps_word_press_user(uint16_t keycode) {
++    switch (keycode) {
++        case KC_A ... KC_Z:
++        case KC_SCLN: /* Ñ en ISO Español */
++        case KC_SLSH: /* - -> _ en ISO Español */
++            add_weak_mods(MOD_BIT(KC_LSFT));
++            return true;
++        case KC_1 ... KC_0:
++        case KC_BSPC:
++        case KC_DEL:
++        case KC_UNDS:
++            return true;
++        default:
++            return false;
++    }
++}
++#endif
++
++static void eeconfig_confinfo_update(void) {
++    eeconfig_update_kb(confinfo.raw);
++}
++
++static void sync_led_power_pin(void) {
++#ifdef LED_POWER_EN_PIN
++    if (!usb_is_suspended && rgb_matrix_is_enabled()) {
++        gpio_write_pin_high(LED_POWER_EN_PIN);
++    } else {
++        gpio_write_pin_low(LED_POWER_EN_PIN);
++    }
++#endif
++}
++
++static void eeconfig_confinfo_default(void) {
++    confinfo.raw         = 0;
++    confinfo.socd_enable = false;
++    confinfo.magic       = CONFINFO_MAGIC;
++    eeconfig_confinfo_update();
++    socd_reset_state();
++
++#ifdef NKRO_ENABLE
++    keymap_config.nkro = 1;
++    eeconfig_update_keymap(&keymap_config);
++#endif
++
++#ifdef RGB_MATRIX_ENABLE
++    rgb_matrix_enable();
++    rgb_matrix_mode(RGB_MATRIX_SOLID_COLOR);
++    rgb_matrix_sethsv(0, 0, RGB_MATRIX_DEFAULT_VAL);
++#endif
++}
++
++static void eeconfig_confinfo_init(void) {
++    confinfo.raw = eeconfig_read_kb();
++    if (confinfo.magic != CONFINFO_MAGIC) {
++        /* Primera ejecución con Vial: inicializa EEPROM 4 KB, blanco medio y mapa Vial */
++        eeconfig_confinfo_default();
++        eeconfig_init_via();
++#ifdef VIAL_ENABLE
++        vial_init();
++#endif
++    }
++}
++
++static void hs_reset_settings(void) {
++    wb32_iwdg_feed();
++    eeconfig_init();
++    wb32_iwdg_feed();
++
++    eeconfig_update_rgb_matrix_default();
++    eeconfig_confinfo_default();
++    eeconfig_init_via();
++    wb32_iwdg_feed();
++#ifdef VIAL_ENABLE
++    vial_init();
++#endif
++    eeconfig_read_keymap(&keymap_config);
++    trigger_reset_blink();
++}
++
++void keyboard_post_init_kb(void) {
++    eeconfig_confinfo_init();
++
++#ifdef LED_POWER_EN_PIN
++    gpio_set_pin_output(LED_POWER_EN_PIN);
++    sync_led_power_pin();
++#endif
++
++#ifdef HS_LED_BOOSTING_PIN
++    gpio_set_pin_output(HS_LED_BOOSTING_PIN);
++    gpio_write_pin_high(HS_LED_BOOSTING_PIN);
++#endif
++
++#ifdef USB_POWER_EN_PIN
++    gpio_write_pin_low(USB_POWER_EN_PIN);
++    gpio_set_pin_output(USB_POWER_EN_PIN);
++#endif
++
++#ifdef LED_CAPS_PIN
++    gpio_set_pin_output(LED_CAPS_PIN);
++    gpio_write_pin_low(LED_CAPS_PIN);
++#endif
++
++#ifdef LED_WIN_PIN
++    gpio_set_pin_output(LED_WIN_PIN);
++    gpio_write_pin_low(LED_WIN_PIN);
++#endif
++
++    keyboard_post_init_user();
++
++    /* Arrancar el Watchdog hardware IWDG al final de la inicialización */
++    wb32_iwdg_init();
++}
++
++void suspend_power_down_kb(void) {
++    wb32_iwdg_feed();
++    usb_is_suspended = true;
++    socd_reset_state();
++    sync_led_power_pin();
++
++#ifdef LED_CAPS_PIN
++    gpio_write_pin_low(LED_CAPS_PIN);
++#endif
++#ifdef LED_WIN_PIN
++    gpio_write_pin_low(LED_WIN_PIN);
++#endif
++
++    suspend_power_down_user();
++}
++
++void suspend_wakeup_init_kb(void) {
++    wb32_iwdg_feed();
++    usb_is_suspended = false;
++    sync_led_power_pin();
++    suspend_wakeup_init_user();
++}
++
++void housekeeping_task_kb(void) {
++    wb32_iwdg_feed();
++    usb_health_watchdog_task();
++    sync_led_power_pin();
++
++    if (ee_clr_timer && timer_elapsed32(ee_clr_timer) > 3000) {
++        hs_reset_settings();
++        ee_clr_timer = 0;
++    }
++
++    if (!usb_is_suspended) {
++        bool caps_ind = host_keyboard_led_state().caps_lock;
++#ifdef CAPS_WORD_ENABLE
++        caps_ind = caps_ind || is_caps_word_on();
++#endif
++        writePin(LED_CAPS_PIN, caps_ind ? LED_PIN_ON_STATE : !LED_PIN_ON_STATE);
++        writePin(LED_WIN_PIN, keymap_config.no_gui ? LED_PIN_ON_STATE : !LED_PIN_ON_STATE);
++    }
++
++    housekeeping_task_user();
++}
++
++/* =========================================================================
++ * Eventos de teclas y paleta limpia de colores (Fn + Inicio)
++ * ========================================================================= */
++static uint8_t color_preset_idx = 0;
++static const uint8_t color_presets[7][2] = {
++    {0,   0  }, /* Blanco puro */
++    {0,   255}, /* Rojo */
++    {43,  255}, /* Amarillo */
++    {85,  255}, /* Verde */
++    {128, 255}, /* Cian */
++    {170, 255}, /* Azul */
++    {205, 255}, /* Violeta */
++};
++
++bool process_record_kb(uint16_t keycode, keyrecord_t *record) {
++    if (!process_record_user(keycode, record)) {
++        return false;
++    }
++
++    switch (keycode) {
++        case KC_SOCD_TOG: {
++            if (record->event.pressed) {
++                socd_reset_state();
++                confinfo.socd_enable = !confinfo.socd_enable;
++                eeconfig_confinfo_update();
++                trigger_socd_blink();
++            }
++            return false;
++        } break;
++        case KC_A:
++        case KC_D:
++        case KC_W:
++        case KC_S:
++            return socd_process_key(keycode, record);
++        case QK_BOOT: {
++            /* Salto limpio a bootloader ROM sin borrar la EEPROM (Vial/VIA) */
++            if (record->event.pressed) {
++                bootloader_jump();
++            }
++            return false;
++        } break;
++        case EE_CLR: {
++            if (record->event.pressed) {
++                ee_clr_timer = timer_read32();
++            } else {
++                ee_clr_timer = 0;
++            }
++            return false;
++        } break;
++        case RM_TOGG: {
++            if (record->event.pressed) {
++                rgb_matrix_toggle();
++                sync_led_power_pin();
++            }
++            return false;
++        } break;
++        case RM_SPDU: {
++            if (record->event.pressed && rgb_matrix_get_speed() >= (255 - RGB_MATRIX_SPD_STEP)) {
++                trigger_limit_blink();
++            }
++        } break;
++        case RM_SPDD: {
++            if (record->event.pressed && rgb_matrix_get_speed() <= RGB_MATRIX_SPD_STEP) {
++                trigger_limit_blink();
++            }
++        } break;
++        case RM_VALU: {
++            if (record->event.pressed) {
++                if (!rgb_matrix_is_enabled()) {
++                    rgb_matrix_enable();
++                    sync_led_power_pin();
++                    return false;
++                }
++                HSV hsv = rgb_matrix_get_hsv();
++                if (hsv.v < RGB_MATRIX_MAXIMUM_BRIGHTNESS) {
++                    uint16_t nv = (uint16_t)hsv.v + RGB_MATRIX_VAL_STEP;
++                    if (nv >= RGB_MATRIX_MAXIMUM_BRIGHTNESS) {
++                        nv = RGB_MATRIX_MAXIMUM_BRIGHTNESS;
++                        trigger_limit_blink();
++                    }
++                    hsv.v = (uint8_t)nv;
++                } else {
++                    trigger_limit_blink();
++                    hsv.v = RGB_MATRIX_MAXIMUM_BRIGHTNESS;
++                }
++                rgb_matrix_sethsv(hsv.h, hsv.s, hsv.v);
++            }
++            return false;
++        } break;
++        case RM_VALD: {
++            if (record->event.pressed && rgb_matrix_get_val() <= RGB_MATRIX_VAL_STEP) {
++                trigger_limit_blink();
++            }
++        } break;
++        case RM_NEXT:
++        case RM_PREV: {
++            if (record->event.pressed && !rgb_matrix_is_enabled()) {
++                rgb_matrix_enable();
++                sync_led_power_pin();
++            }
++            return true;
++        } break;
++        case RM_HUEU: {
++            if (record->event.pressed) {
++                color_preset_idx = (color_preset_idx + 1) % ARRAY_SIZE(color_presets);
++                rgb_matrix_sethsv(color_presets[color_preset_idx][0], color_presets[color_preset_idx][1], rgb_matrix_get_val());
++            }
++            return false;
++        } break;
++        default:
++            break;
++    }
++
++    return true;
++}
++
++bool rgb_matrix_indicators_advanced_kb(uint8_t led_min, uint8_t led_max) {
++    if (reset_blink_steps > 0) {
++        if (timer_elapsed32(reset_blink_timer) >= 180U) {
++            reset_blink_timer = timer_read32();
++            reset_blink_steps--;
++        }
++        uint8_t c = (reset_blink_steps & 1U) ? 0x3E : 0x00;
++        for (uint8_t i = led_min; i < led_max; i++) {
++            rgb_matrix_set_color(i, c, c, c);
++        }
++        return true;
++    }
++
++    if (limit_blink_steps > 0) {
++        if (timer_elapsed32(limit_blink_timer) >= 150U) {
++            limit_blink_timer = timer_read32();
++            limit_blink_steps--;
++        }
++        if (limit_blink_steps & 1U) {
++            RGB_MATRIX_INDICATOR_SET_COLOR(IND_LED_UP,    0xFF, 0xFF, 0xFF);
++            RGB_MATRIX_INDICATOR_SET_COLOR(IND_LED_DOWN,  0xFF, 0xFF, 0xFF);
++            RGB_MATRIX_INDICATOR_SET_COLOR(IND_LED_LEFT,  0xFF, 0xFF, 0xFF);
++            RGB_MATRIX_INDICATOR_SET_COLOR(IND_LED_RIGHT, 0xFF, 0xFF, 0xFF);
++        }
++    }
++
++    if (socd_blink_steps > 0) {
++        if (timer_elapsed32(socd_blink_timer) >= 120U) {
++            socd_blink_timer = timer_read32();
++            socd_blink_steps--;
++        }
++        if (socd_blink_steps & 1U) {
++            uint8_t r = confinfo.socd_enable ? 0x00 : 0xFF;
++            uint8_t g = confinfo.socd_enable ? 0xFF : 0x00;
++            RGB_MATRIX_INDICATOR_SET_COLOR(SOCD_LED_W, r, g, 0x00);
++            RGB_MATRIX_INDICATOR_SET_COLOR(SOCD_LED_A, r, g, 0x00);
++            RGB_MATRIX_INDICATOR_SET_COLOR(SOCD_LED_S, r, g, 0x00);
++            RGB_MATRIX_INDICATOR_SET_COLOR(SOCD_LED_D, r, g, 0x00);
++        }
++    }
++
++    return true;
++}
++
++/* =========================================================================
++ * Telemetría de diagnóstico y control SOCD vía VIA/Vial Raw HID
++ * ========================================================================= */
++enum via_custom_defined_id {
++    id_diag_watchdog = 0x01, /* [iwdg_reset_detected, usb_recovery_count] */
++    id_socd_enable   = 0x02, /* [0 = OFF, 1 = ON] */
++};
++
++void via_custom_value_command_kb(uint8_t *data, uint8_t length) {
++    uint8_t *command_id = &(data[0]);
++    uint8_t *value_id   = &(data[2]);
++    uint8_t *value_data = &(data[3]);
++
++    if (*command_id == id_custom_get_value) {
++        if (*value_id == id_diag_watchdog) {
++            value_data[0] = iwdg_reset_detected ? 1 : 0;
++            value_data[1] = usb_recovery_count;
++            return;
++        } else if (*value_id == id_socd_enable) {
++            value_data[0] = confinfo.socd_enable ? 1 : 0;
++            return;
++        }
++    } else if (*command_id == id_custom_set_value) {
++        if (*value_id == id_socd_enable) {
++            bool next = value_data[0] ? true : false;
++            if (next != (bool)confinfo.socd_enable) {
++                socd_reset_state();
++                confinfo.socd_enable = next;
++                eeconfig_confinfo_update();
++                trigger_socd_blink();
++            }
++            return;
++        }
++    } else if (*command_id == id_custom_save) {
++        eeconfig_confinfo_update();
++        return;
++    }
++
++    *command_id = id_unhandled;
++}
+diff --git a/keyboards/royalkludge/r87pro_spanish_usb/rules.mk b/keyboards/royalkludge/r87pro_spanish_usb/rules.mk
+new file mode 100644
+index 00000000..004e45e1
+--- /dev/null
++++ b/keyboards/royalkludge/r87pro_spanish_usb/rules.mk
+@@ -0,0 +1,5 @@
++# Debounce asimétrico por tecla: 0 ms al pulsar (eager), 6 ms al soltar (defer)
++DEBOUNCE_TYPE = asym_eager_defer_pk
++
++# Caps Word nativo (doble toque Shift Izq, adaptado a ISO Español)
++CAPS_WORD_ENABLE = yes
+diff --git a/quantum/process_keycode/process_caps_word.c b/quantum/process_keycode/process_caps_word.c
+index 8ab66cc5..7547dc53 100644
+--- a/quantum/process_keycode/process_caps_word.c
++++ b/quantum/process_keycode/process_caps_word.c
+@@ -131,6 +131,12 @@ bool process_caps_word(uint16_t keycode, keyrecord_t* record) {
+                 if (tapped && !timer_expired(record->event.time, timer)) {
+                     // Left shift was double tapped, activate Caps Word.
+                     caps_word_on();
++#ifdef CAPS_WORD_INVERT_ON_SHIFT
++                    // Prevent handle_shift() from swallowing the matching LSFT release
++                    // and leaving MOD_BIT(KC_LSFT) stuck in get_mods().
++                    tapped = false;
++                    return false;
++#endif
+                 }
+                 tapped = true;
+                 timer  = record->event.time + GET_TAPPING_TERM(keycode, record);
+diff --git a/tmk_core/protocol/chibios/usb_driver.c b/tmk_core/protocol/chibios/usb_driver.c
+index 7c3ce446..fe343445 100644
+--- a/tmk_core/protocol/chibios/usb_driver.c
++++ b/tmk_core/protocol/chibios/usb_driver.c
+@@ -269,11 +269,15 @@ bool usb_endpoint_in_send(usb_endpoint_in_t *endpoint, const uint8_t *data, size
+     }
+     osalSysUnlock();
+ 
+-    while (true) {
++    for (uint8_t attempt = 0; attempt < 2; attempt++) {
+         size_t sent = obqWriteTimeout(&endpoint->obqueue, data, size, timeout);
+ 
+         if (sent < size) {
+             osalSysLock();
++            if (usbGetDriverStateI(endpoint->config.usbp) != USB_ACTIVE) {
++                osalSysUnlock();
++                return false;
++            }
+             endpoint->timed_out |= sent == 0;
+             bqSuspendI(&endpoint->obqueue);
+             obqResetI(&endpoint->obqueue);
+@@ -289,6 +293,7 @@ bool usb_endpoint_in_send(usb_endpoint_in_t *endpoint, const uint8_t *data, size
+ 
+         return true;
+     }
++    return false;
+ }
+ 
+ void usb_endpoint_in_flush(usb_endpoint_in_t *endpoint, bool padded) {
