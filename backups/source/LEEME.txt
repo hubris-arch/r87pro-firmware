@@ -1,0 +1,35 @@
+Copia de preservación del código fuente — R87Pro firmware
+Fecha: 2026-12-27
+
+ARCHIVOS
+- vial_src-snapshot-2026-12-27.zip
+  92,2 MB · 51 947 entradas
+  SHA-256: DB51960C04543C0FDDB9F3E73CFE728B47912B43C04A7E1051F2805B38B14A34
+  Base: vial-kb/vial-qmk commit dd43959ae5c08d8a28d38a1acf7b04e86b14a344
+        + parche r87pro-rev0006-vial aplicado + retoques locales de
+          builddefs/common_rules.mk.
+  Incluye submódulos lib/chibios, lib/chibios-contrib, lib/lufa, lib/printf.
+
+- qmk_src-snapshot-2026-12-27.zip
+  70,5 MB · 16 274 entradas
+  SHA-256: 16069ACFB9D9D591782EF5675FF8FE7E5F5BDA4D8BB85E73AE3D8DC92AB2A46A
+  Base: fork del fabricante RKroyalkludge/qmk_firmware
+        commit b4876742dddfee8974473fb955bbf921f58475f0 (referencia/análisis).
+
+QUÉ CONTIENE / QUÉ NO
+Incluye el árbol de trabajo completo necesario para recompilar.
+Excluido: .git (historial), .build, __pycache__, *.pyc.
+Los archivos están en la raíz del ZIP (prefijo ./).
+
+RESTAURAR
+  Expand-Archive -Path .\vial_src-snapshot-2026-12-27.zip -DestinationPath C:\ruta\vial_src
+
+RECOMPILAR (con QMK CLI y arm-none-eabi-gcc instalados)
+  cd C:\ruta\vial_src
+  qmk compile -kb royalkludge/r87pro_spanish_usb -km vial
+
+NOTAS
+- Al no incluir .git, QMK avisa "Target folder is not a git repo" y compila igual
+  (SKIP_GIT=yes); el parche ya está aplicado en los archivos.
+- Es una copia local: para protegerla ante avería del disco, copia estos ZIP
+  a otro disco, nube o repositorio propio.
